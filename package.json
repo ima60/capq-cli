@@ -1,0 +1,17 @@
+{
+  "name": "capq-cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local JSON queue for caption jobs.",
+  "author": "Filip Lindqvist",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.6.0"
+  },
+  "scripts": {
+    "start": "node --experimental-strip-types src/capq.ts",
+    "check": "node --experimental-strip-types --check src/store.ts && node --experimental-strip-types --check src/capq.ts && node --experimental-strip-types --check tests/capq.test.ts",
+    "test": "node --experimental-strip-types --test tests/capq.test.ts"
+  }
+}
