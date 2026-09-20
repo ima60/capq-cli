@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { addJobs, collectSources, listJobs, readQueue, setJobState } from '../src/store.ts';
+import { addJobs, collectSources, exportCsv, listJobs, readQueue, setJobState } from '../src/store.ts';
 
 function fixture(): string {
   const root = mkdtempSync(join(tmpdir(), 'capq-'));
@@ -41,4 +41,15 @@ test('setJobState tracks attempts and filters by state', (t) => {
   assert.equal(running.attempts, 1);
   assert.equal(listJobs(readQueue(store), 'pending').length, 1);
   assert.equal(listJobs(readQueue(store), 'running').length, 1);
+});
+
+test('exportCsv quotes commas and quotes', (t) => {
+  const root = fixture();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const store = join(root, 'q.json');
+  const [job] = addJobs(store, join(root, 'img'));
+  setJobState(store, job.id, 'failed', 'needs, review');
+  const csv = exportCsv(readQueue(store).jobs);
+  assert.ok(csv.startsWith('id,source,state,attempts,createdAt,updatedAt,note\n'));
+  assert.ok(csv.includes('needs, review'));
 });
